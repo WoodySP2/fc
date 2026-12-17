@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ทายผลบอล · Premier League</title>
+<meta name="claude:search" content="หน้าเว็บทำนายผลฟุตบอลพรีเมียร์ลีก แสดงโปรแกรมแข่งขันที่จะถึง พร้อมเปอร์เซ็นต์โอกาสชนะ เสมอ แพ้ ของแต่ละคู่ และผลการแข่งขันล่าสุด ดีไซน์คลีน มินิมอล รองรับโหมดมืดและมือถือ คล้ายเว็บสถิติและพรีวิวฟุตบอล">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;--home:#16a34a;--draw:#9ca3af;--away:#2563eb;--accent:#16a34a;--chip:#eef0f3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c0f14;--card:#151a22;--text:#f3f4f6;--muted:#9ca3af;--line:#252c38;--home:#22c55e;--draw:#6b7280;--away:#60a5fa;--accent:#22c55e;--chip:#1e2530}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c0f14;--card:#151a22;--text:#f3f4f6;--muted:#9ca3af;--line:#252c38;--home:#22c55e;--draw:#6b7280;--away:#60a5fa;--accent:#22c55e;--chip:#1e2530}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans Thai","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.logo{font-weight:700;font-size:18px;display:flex;gap:8px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.sub{color:var(--muted);font-size:13px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+.tabs{display:flex;gap:8px;margin:20px 0 16px;overflow-x:auto;padding-bottom:4px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 14px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:12px}
+.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;font-weight:600}
+.teams .a{text-align:right}
+.vs{color:var(--muted);font-size:12px;font-weight:500}
+.score{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{display:flex;height:8px;border-radius:99px;overflow:hidden;margin:14px 0 8px;background:var(--chip)}
+.bar i{display:block;height:100%}
+.pct{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pct b{color:var(--text)}
+.pick{display:inline-block;margin-top:12px;font-size:12px;padding:4px 10px;border-radius:999px;background:var(--chip)}
+.pick strong{color:var(--accent)}
+.note{color:var(--muted);font-size:12px;margin-top:24px;text-align:center}
+.res .teams{font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo"><span class="dot"></span>KickCast</div><div class="sub" id="today"></div></header>
+<h1>ทายผลบอล พรีเมียร์ลีก</h1>
+<div class="sub">โอกาสชนะของแต่ละคู่ เวลาประเทศไทย (UTC+7)</div>
+<div class="tabs" id="tabs"></div>
+<div id="list"></div>
+<div class="note">ข้อมูลเพื่อความบันเทิงเท่านั้น ไม่ใช่คำแนะนำในการเดิมพัน · วันนี้ไม่มีโปรแกรมพรีเมียร์ลีก แสดงนัดที่จะถึงและผลล่าสุดแทน</div>
+</div>
+<script>
+const T={FUL:"Fulham",BRE:"Brentford",IPS:"Ipswich",NEW:"Newcastle",LFC:"Liverpool",LEE:"Leeds",MCI:"Man City",CFC:"Chelsea",ARS:"Arsenal",BOU:"Bournemouth",BRI:"Brighton",EVE:"Everton",SUN:"Sunderland",NFO:"Nott'm Forest",COV:"Coventry",AVL:"Aston Villa",CRY:"Crystal Palace",MUN:"Man United",HUL:"Hull",TOT:"Spurs"};
+const up=[
+["BRE","NEW","ส. 19 ธ.ค.","19:30",48.7,25,26.3],
+["BOU","COV","ส. 19 ธ.ค.","22:00",69.6,17.7,12.7],
+["LEE","FUL","ส. 19 ธ.ค.","22:00",52.9,25.8,21.3],
+["MCI","HUL","ส. 19 ธ.ค.","22:00",77.4,13.6,9],
+["LFC","TOT","อา. 20 ธ.ค.","00:30",52,24.5,23.5],
+["BRI","IPS","อา. 20 ธ.ค.","21:00",73.7,15.9,10.4],
+["NFO","EVE","อา. 20 ธ.ค.","21:00",44.3,28.4,27.3],
+["SUN","CRY","อา. 20 ธ.ค.","21:00",40.6,28.6,30.8],
+["ARS","MUN","อา. 20 ธ.ค.","23:30",70.4,16.8,12.8],
+["CFC","AVL","อ. 22 ธ.ค.","03:00",47.2,25,27.8]];
+const done=[
+["FUL","BRE",0,2],["IPS","NEW",0,3],["LFC","LEE",0,0],["MCI","CFC",3,3],["ARS","BOU",4,1],
+["BRI","EVE",2,1],["SUN","NFO",2,2],["COV","AVL",0,6],["CRY","MUN",2,1],["HUL","TOT",2,0]];
+const days=["ส. 19 ธ.ค.","อา. 20 ธ.ค.","อ. 22 ธ.ค."];
+const tabs=document.getElementById("tabs"),list=document.getElementById("list");
+document.getElementById("today").textContent=new Date().toLocaleDateString("th-TH",{weekday:"long",day:"numeric",month:"long"});
+let cur=days[0];
+function pick(h,d,a,H,A){const m=Math.max(h,d,a);return m===h?[H+" ชนะ",h]:m===a?[A+" ชนะ",a]:["เสมอ",d]}
+function render(){
+tabs.innerHTML="";
+[...days,"ผลล่าสุด"].forEach(k=>{const b=document.createElement("button");b.className="tab"+(k===cur?" on":"");b.textContent=k;b.onclick=()=>{cur=k;render()};tabs.appendChild(b)});
+if(cur==="ผลล่าสุด"){list.innerHTML=done.map(m=>`<div class="card res"><div class="teams"><span>${T[m[0]]}</span><span class="score">${m[2]} - ${m[3]}</span><span class="a">${T[m[1]]}</span></div></div>`).join("");return}
+list.innerHTML=up.filter(m=>m[2]===cur).map(m=>{const [H,A]=[T[m[0]],T[m[1]]],p=pick(m[4],m[5],m[6],H,A);
+return `<div class="card"><div class="meta"><span>Premier League</span><span>${m[3]} น.</span></div>
+<div class="teams"><span>${H}</span><span class="vs">VS</span><span class="a">${A}</span></div>
+<div class="bar"><i style="width:${m[4]}%;background:var(--home)"></i><i style="width:${m[5]}%;background:var(--draw)"></i><i style="width:${m[6]}%;background:var(--away)"></i></div>
+<div class="pct"><span><b>${m[4]}%</b> เจ้าบ้าน</span><span><b>${m[5]}%</b> เสมอ</span><span><b>${m[6]}%</b> ทีมเยือน</span></div>
+<span class="pick">ทำนาย: <strong>${p[0]}</strong> (${p[1]}%)</span></div>`}).join("")}
+render();
+</script>
+</body>
+</html>
