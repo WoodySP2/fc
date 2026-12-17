@@ -69,12 +69,12 @@ function pick(h, d, a, H, A) {
   return mx === h ? [H + " ชนะ", h] : mx === a ? [A + " ชนะ", a] : ["เสมอ", d];
 }
 function matchCard(x) {
-  const [, time, H, A, h, d, a, ps] = x.m, p = pick(h, d, a, H, A);
+  const [, time, H, A, h, d, a, ps, hc] = x.m, p = pick(h, d, a, H, A);
   return `<div class="card"><div class="meta"><span>${esc(x.l)}</span><span>${esc(time)} น.</span></div>
 <div class="teams"><span>${esc(H)}</span><span class="vs">VS</span><span class="a">${esc(A)}</span></div>
 <div class="bar"><i style="width:${h}%;background:var(--home)"></i><i style="width:${d}%;background:var(--draw)"></i><i style="width:${a}%;background:var(--away)"></i></div>
 <div class="pct"><span><b>${h}%</b> เจ้าบ้าน</span><span><b>${d}%</b> เสมอ</span><span><b>${a}%</b> ทีมเยือน</span></div>
-<div class="chips"><span class="pick">ทำนาย: <strong>${esc(p[0])}</strong> (${p[1]}%)</span>${ps ? `<span class="pick">ทายสกอร์: <strong>${esc(String(ps).replace("-", " - "))}</strong></span>` : ""}</div></div>`;
+<div class="chips"><span class="pick">ทำนาย: <strong>${esc(p[0])}</strong> (${p[1]}%)</span>${ps ? `<span class="pick">ทายสกอร์: <strong>${esc(String(ps).replace("-", " - "))}</strong></span>` : ""}${hc != null && hc !== "" ? `<span class="pick">แฮนดิแคป: <strong>${esc(H)} ${esc(hc)}</strong></span>` : ""}</div></div>`;
 }
 function resultCard(l, r) {
   return `<div class="card res"><div class="meta"><span>${esc(l)}</span><span>${fmt(r[0])}</span></div>
