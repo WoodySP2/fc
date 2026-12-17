@@ -44,6 +44,7 @@ window.KICKCAST = {
         ["2026-12-13", "Coventry", "Aston Villa", 0, 6],
         ["2026-12-14", "Crystal Palace", "Man United", 2, 1],
         ["2026-12-15", "Hull", "Spurs", 2, 0],
+        ["2026-12-15", "Hull", "Spurs", 2, 0],
       ],
     },
     {
